@@ -36,8 +36,8 @@ jobs:
         id: cfg
         env:
           HAS_KEY: ${{ secrets.NEXUSMODS_API_KEY != '' }}
-          FILE_ID: ${{ vars.NEXUSMODS_FILE_ID || '' }}
-          MOD_ID: ${{ vars.NEXUSMODS_MOD_ID || '' }}
+          FILE_ID: ${{ vars.NEXUSMODS_FILE_ID || '8690199' }}
+          MOD_ID: ${{ vars.NEXUSMODS_MOD_ID || '558345849739' }}
         run: |
           ok=true
           if [ "$HAS_KEY" != "true" ]; then echo "::warning::Secret NEXUSMODS_API_KEY is missing in the nexus environment: nothing uploaded"; ok=false; fi
@@ -106,10 +106,10 @@ jobs:
         uses: Nexus-Mods/upload-action@main
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          file_id: ${{ vars.NEXUSMODS_FILE_ID || '' }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID || '8690199' }}
           filename: ScriptLagRecorder.zip
           display_name: Script and DLL Lag Recorder
           version: ${{ steps.v.outputs.version }}
-          mod_id: ${{ vars.NEXUSMODS_MOD_ID || '' }}
+          mod_id: ${{ vars.NEXUSMODS_MOD_ID || '558345849739' }}
           changelog: ${{ steps.v.outputs.text }}
           update_mod_version: true
