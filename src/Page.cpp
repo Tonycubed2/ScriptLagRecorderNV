@@ -65,6 +65,114 @@ namespace
 		return std::format("#{}", a_vk);
 	}
 
+	// "What does this mean?": the tables in plain words, for players who are not modders. Each line says what was found
+	// and what to do about it. Thresholds: a frame at 60 FPS has 16.7 ms; a DLL or the scripts using 2 ms or more of
+	// every frame is a big part of it, 0.7 ms a noticeable one. In New Vegas scripts run inside the frame, so their time
+	// lowers the FPS, and one long run is a stutter.
+	bool g_explain = false;
+
+	void Say(const ImVec4& a_color, const std::string& a_text)
+	{
+		im::Bullet();
+		im::PushStyleColor(ImGuiCol_Text, a_color);
+		im::TextWrapped("%s", a_text.c_str());
+		im::PopStyleColor();
+	}
+
+	void Hint(const std::string& a_text)
+	{
+		im::Indent();
+		im::TextWrapped("%s", a_text.c_str());
+		im::Unindent();
+	}
+
+	std::string ModOf(const std::string& a_mod, const std::string& a_file)
+	{
+		return a_mod.empty() || a_mod == tr("not found") ? a_file : a_mod;
+	}
+
+	void Explain(double a_minutes, double a_perFrame, const std::vector<Row>& a_rows, const std::vector<DllRow>& a_dlls, const DllTime::Data& a_sums)
+	{
+		if (!im::CollapsingHeader(Id("What it means", "explain").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) return;
+		im::PushTextWrapPos(0.0f);
+		const double dllMinutes = a_sums.secs / 60.0;
+		if (a_minutes < 3.0 && dllMinutes < 3.0) {
+			Say(kYellow, tr("Not enough recorded yet. Play for at least 5 minutes where the game feels slow or stutters, then look here again."));
+			im::PopTextWrapPos();
+			return;
+		}
+		bool found = false;
+
+		// 1. how the game runs
+		if (a_sums.frameMs > 0.0 && dllMinutes > 0.0) {
+			const double fps = 1000.0 / a_sums.frameMs;
+			const double perMin = static_cast<double>(a_sums.stutters) / dllMinutes;
+			const auto&  color = fps < 30.0 || perMin > 5.0 ? kRed : fps < 50.0 || perMin > 1.0 ? kYellow : kGreen;
+			Say(color, tf("Your game runs at about {:.0f} FPS, with {:.1f} stutters a minute (a stutter: one frame that takes longer than 50 ms).", fps, perMin));
+			if (perMin <= 1.0) Hint(tr("Hardly any stutters: that is good."));
+			else if (perMin <= 5.0) Hint(tr("Some stutters. The DLL lines below say which mod the game was busy in when they happened."));
+			else Hint(tr("Many stutters. The DLL lines below say which mod the game was busy in when they happened."));
+		}
+
+		// 2. DLL mods: what each costs of every frame
+		int heavy = 0;
+		for (const auto& d : a_dlls) {
+			if (d.game || d.ms < 0.7 || heavy >= 3) continue;
+			++heavy;
+			found = true;
+			const double ofFrame = 100.0 * d.ms / 16.7;
+			Say(d.ms >= 2.0 ? kRed : kYellow, tf("{} ({}) uses {:.1f} ms of every frame: about {:.0f}% of a frame at 60 FPS.", ModOf(d.mod, d.dll), d.dll, d.ms, ofFrame));
+			Hint(d.ms >= 2.0 ? tr("That is a lot for one mod. If your FPS is low, look for an update or a lighter setting of this mod, or try the game once without it to see the difference.") :
+				tr("Noticeable, but not much on its own. Only worth looking at if your FPS is low."));
+		}
+		std::uint64_t allStutters = 0;
+		const DllRow* worst = nullptr;
+		for (const auto& d : a_dlls) {
+			allStutters += d.stutters;
+			if (!d.game && (!worst || d.stutters > worst->stutters)) worst = &d;
+		}
+		if (worst && worst->stutters >= 3 && allStutters > 0 && worst->stutters * 10 >= allStutters * 3) {
+			found = true;
+			Say(kYellow, tf("In {} of {} stutters the game was busiest in {} ({}).", worst->stutters, allStutters, ModOf(worst->mod, worst->dll), worst->dll));
+			Hint(tr("This mod is the most likely cause of your stutters. Look for an update of it, or try the game once without it."));
+		}
+		if (!heavy) {
+			Say(kGreen, tr("DLL mods: none of them takes a big part of the game's time."));
+			const DllRow* game = nullptr;
+			for (const auto& d : a_dlls)
+				if (d.game) game = &d;
+			if (game) Hint(tf("Most of the work is the game itself ({:.1f} ms of every frame). That is normal.", game->ms));
+		}
+
+		// 3. scripts (they run inside the frame in New Vegas)
+		if (a_minutes >= 3.0) {
+			if (a_perFrame < 0.7) {
+				Say(kGreen, tf("Scripts: fine. All scripts together take {:.2f} ms of every frame.", a_perFrame));
+			} else {
+				found = true;
+				Say(a_perFrame >= 2.0 ? kRed : kYellow, tf("All scripts together take {:.1f} ms of every frame: about {:.0f}% of a frame at 60 FPS.", a_perFrame, 100.0 * a_perFrame / 16.7));
+				Hint(tr("Scripts run inside the frame in New Vegas, so this lowers your FPS."));
+			}
+			int named = 0;
+			for (const auto& r : a_rows) {
+				if (named >= 3 || (r.msPerFrame < 0.3 && r.worstMs < 50.0)) continue;
+				++named;
+				found = true;
+				const auto mod = r.mod.empty() ? std::string(tr("an unknown mod")) : r.mod;
+				if (r.msPerFrame >= 0.3)
+					Say(r.msPerFrame >= 1.0 ? kRed : kYellow, tf("Script {} from {} takes {:.2f} ms of every frame ({}).", r.script, mod, r.msPerFrame, r.what));
+				if (r.worstMs >= 50.0)
+					Say(kYellow, tf("One run of script {} from {} took {:.0f} ms: that is a stutter by itself.", r.script, mod, r.worstMs));
+				Hint(tr("Look for an update or a setting of that mod that does less. Do not remove a script mod from a save you keep playing: try it on a copy of the save."));
+			}
+		}
+
+		if (!found) Say(kGreen, tr("Nothing stands out: no mod is slowing your game."));
+		im::Spacing();
+		im::TextDisabled("%s", tr("To ask for help, press \"Make a report\", then \"Copy the report\", and paste it on the mod page."));
+		im::PopTextWrapPos();
+	}
+
 	void HotkeyRow()
 	{
 		const auto line = tf("Hotkey: {}", KeyName(Recorder::Hotkey()));
@@ -137,7 +245,17 @@ namespace Page
 			im::SameLine();
 			if (im::Button(Id("Copy the report", "copy").c_str())) im::SetClipboardText(report.c_str());
 		}
+		im::SameLine();
+		im::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.45f, 0.25f, 1.0f));
+		if (im::Button((g_explain ? Id("Hide the explanation", "explainbtn") : Id("What does this mean?", "explainbtn")).c_str())) g_explain = !g_explain;
+		im::PopStyleColor();
+		im::SetItemTooltip("%s", tr("Says in plain words what the numbers mean and what to do about them."));
 		im::Separator();
+
+		if (g_explain) {
+			Explain(minutes, perFrame, rows, dlls, sums);
+			im::Separator();
+		}
 
 		if (im::CollapsingHeader(Id("Heaviest scripts now", "heavy").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (rows.empty()) {
