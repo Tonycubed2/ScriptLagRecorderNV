@@ -2,8 +2,9 @@
 
 An xNVSE plugin that records which scripts take the frame's time, and which DLL the game's main thread is busy in.
 
-Nexus Mods: https://www.nexusmods.com/newvegas/mods/101259
 It only reads: it changes nothing in the game's scripts. Port of the Skyrim and Fallout 4 versions.
+
+Nexus Mods: https://www.nexusmods.com/newvegas/mods/101259
 
 ## Requirements
 
