@@ -1,0 +1,469 @@
+language ""
+
+# Script and DLL Lag Recorder: interface translation.
+# Copy this file to <code>.txt in the same folder (ru.txt, de.txt...), put the language name on the language line,
+# and fill in each tr "" line with the translation of the en line above it. Leave tr "" empty to keep the English.
+# Escapes: \n new line, \" quote, \\ backslash. Texts with {} fields: keep every field ({}, {:.1f}...) as it is,
+# in the same order, or the English is shown for that text. Choose the language in the window (the Lag Recorder holotape or the hotkey).
+# Send the file to tonycubed2 on the Nexus page, or as a pull request on github.com/Tonycubed2/scriptlagrecorder.
+
+# DllTime.cpp:313
+en "the game itself"
+tr "сама игра"
+
+# ModNames.cpp:107
+en "Data folder (loose file)"
+tr "папка Data (отдельные файлы)"
+
+# ModNames.cpp:107
+en "not found"
+tr "не найдено"
+
+# ModNames.cpp:120
+en "Fallout 4 (a loose copy in the Data folder)"
+tr "Fallout 4 (отдельные файлы в папке Data)"
+
+# ModNames.cpp:120
+en "Fallout 4 (base game)"
+tr "Fallout 4 (базовая игра)"
+
+# ModNames.cpp:141
+en "Data folder"
+tr "папка Data"
+
+# ModNames.cpp:151  (keep the {} fields as they are, in this order)
+en "in the folder {}"
+tr "в папке {}"
+
+# Page.cpp:33
+en "Language"
+tr "Язык"
+
+# Page.cpp:52
+en "Open Papyrus is loaded. It replaces the script engine, so only DLL time is recorded."
+tr "Загружен Open Papyrus. Он подменяет движок скриптов, поэтому записывается только время DLL."
+
+# Page.cpp:55
+en "The recorder could not start. See ScriptLagRecorder.log."
+tr "Регистратор не смог запуститься. См. ScriptLagRecorder.log."
+
+# Page.cpp:63
+en "Record script lag"
+tr "Записывать лаги скриптов"
+
+# Page.cpp:68
+en "Record DLL time"
+tr "Записывать время DLL"
+
+# Page.cpp:69
+en "Looks about 10 times a second at which DLL the game is busy in."
+tr "Примерно 10 раз в секунду смотрит, в какой DLL занята игра."
+
+# Page.cpp:71
+en "DLL time could not be started"
+tr "Не удалось запустить время DLL"
+
+# Page.cpp:76  (keep the {} fields as they are, in this order)
+en "{:.1f} minutes of play recorded. A long line of waiting scripts for {:.0f}% of it."
+tr "Записано {:.1f} минут игры. Длинная очередь ждущих скриптов на {:.0f}% этого времени."
+
+# Page.cpp:80  (keep the {} fields as they are, in this order)
+en "{} looks at the DLLs. A normal frame takes {:.1f} ms. {} stutters."
+tr "{} замеров по DLL. Обычный кадр занимает {:.1f} мс. Затыков: {}."
+
+# Page.cpp:85
+en "Working..."
+tr "Обработка..."
+
+# Page.cpp:85
+en "Make a report"
+tr "Сделать отчёт"
+
+# Page.cpp:88
+en "Start over"
+tr "Начать заново"
+
+# Page.cpp:89
+en "Forgets what was counted so far, for a clean test."
+tr "Забывает всё, что посчитано раньше, — для чистого теста."
+
+# Page.cpp:91
+en "Open the report folder"
+tr "Открыть папку отчётов"
+
+# Page.cpp:99
+en "Copy the report"
+tr "Скопировать отчёт"
+
+# Page.cpp:103
+en "Heaviest scripts now"
+tr "Самые тяжёлые скрипты сейчас"
+
+# Page.cpp:105
+en "Nothing yet. Play for a few minutes."
+tr "Пока пусто. Поиграйте несколько минут."
+
+# Page.cpp:107
+en "Script"
+tr "Скрипт"
+
+# Page.cpp:108
+en "Mod"
+tr "Мод"
+
+# Page.cpp:109
+en "Waiting"
+tr "Ожидание"
+
+# Page.cpp:110
+en "Runs a minute"
+tr "Запусков в минуту"
+
+# Page.cpp:111
+en "Longest"
+tr "Самый долгий"
+
+# Page.cpp:112
+en "Why"
+tr "Причина"
+
+# Page.cpp:126  (keep the {} fields as they are, in this order)
+en "{:.1f} s"
+tr "{:.1f} с"
+
+# Page.cpp:133
+en "DLLs using the most time"
+tr "Больше всех времени занимают"
+
+# Page.cpp:137
+en "DLL"
+tr ""
+
+# Page.cpp:139
+en "Work"
+tr "Работа"
+
+# Page.cpp:140
+en "Of every frame"
+tr "Доля каждого кадра"
+
+# Page.cpp:141
+en "Windows/driver for it"
+tr "Windows/драйвер для неё"
+
+# Page.cpp:142
+en "Busiest in stutters"
+tr "Самые загруженные при затыках"
+
+# Page.cpp:155  (keep the {} fields as they are, in this order)
+en "{:.2f} ms"
+tr "{:.2f} мс"
+
+# Page.cpp:163
+en "The report"
+tr "Отчёт"
+
+# Page.cpp:165  (keep the {} fields as they are, in this order)
+en "Saved: {}"
+tr "Сохранено: {}"
+
+# Report.cpp:70
+en "never got to start"
+tr "не начат"
+
+# Report.cpp:70
+en "These scripts were thrown away before they could begin."
+tr "Скрипты отброшены до начала."
+
+# Report.cpp:70
+en "Make the heavy scripts above lighter; this follows by itself."
+tr "Облегчите скрипты; будет лучше."
+
+# Report.cpp:73
+en "mod menus signing in again and again"
+tr "Меню вновь и вновь"
+
+# Report.cpp:74  (keep the {} fields as they are, in this order)
+en "Every mod menu ({} of them here) answers SkyUI's call at the same moment and they stand in line for each other."
+tr "Все модовые меню ({} здесь) отвечают на вызов SkyUI в один момент и ждут друг за друга."
+
+# Report.cpp:75
+en "Fewer mod menus, or a patched SKI_ConfigManager that calls less often than every 30 seconds."
+tr "Меньше модовых меню, или SKI_ConfigManager реже, чем раз в 30 секунд."
+
+# Report.cpp:79
+en "hits queue up behind each other"
+tr "удары в очередь"
+
+# Report.cpp:80
+en "Each new hit waits until the script is done with the one before. In a fight they come in faster than it can work."
+tr "Удар ждёт конца предыдущего; удары идут чаще, чем успевает."
+
+# Report.cpp:81
+en "While one hit is being worked on, count or drop the others instead of letting them queue (a busy flag at the top)."
+tr "Пока удар обрабатывается, другие отбрасывайте, а не ставьте в очередь (флаг занятости в начале)."
+
+# Report.cpp:83
+en "waits for another script"
+tr "за другим"
+
+# Report.cpp:84
+en "It mostly stands in line for a script that is busy, often another copy of itself."
+tr "В очереди к занятому скрипту, часто к копии."
+
+# Report.cpp:85
+en "Look at the heavy scripts of the same mod first. In this script: do less while other scripts wait for it."
+tr "Сначала тяжёлые скрипты того же мода; этому — меньше."
+
+# Report.cpp:88
+en "checks over and over"
+tr "проверяет"
+
+# Report.cpp:89  (keep the {} fields as they are, in this order)
+en "It wakes up {:.0f} times a minute, all the time, and asks the game about {:.0f} things each time."
+tr "Просыпается {:.0f} раз в минуту, всё время, и каждый раз задаёт игре {:.0f} запроса."
+
+# Report.cpp:90
+en "A longer time between checks, and no checks at all while the feature is not in use."
+tr "Проверять реже и только когда нужно."
+
+# Report.cpp:93
+en "runs far too often"
+tr "часто"
+
+# Report.cpp:94  (keep the {} fields as they are, in this order)
+en "It runs {:.0f} times a minute. Each run is short, but every one takes a place in the line."
+tr "Выполняется {:.0f} раз в минуту. Каждый запуск короткий, но каждый занимает место в очереди."
+
+# Report.cpp:95
+en "Leave at the very top when there is nothing to do, before asking the game anything."
+tr "Выходите наверх сразу, когда делать нечего."
+
+# Report.cpp:98
+en "asks the game too much per run"
+tr "много запросов"
+
+# Report.cpp:99  (keep the {} fields as they are, in this order)
+en "One run waits about {:.0f} times for the game, roughly a frame each time."
+tr "Один запуск ждёт игру около {:.0f} раз, примерно по кадру каждый раз."
+
+# Report.cpp:100
+en "Ask for each thing once and keep the answer; do long loops in small pieces."
+tr "Спрашивайте один раз; циклы дробите."
+
+# Report.cpp:103
+en "waits to begin"
+tr "ожид."
+
+# Report.cpp:103
+en "It is started while the line is already long."
+tr "Старт в длинную очередь."
+
+# Report.cpp:103
+en "Not the cause by itself: the scripts above it in this list are."
+tr "Сам не причина: причина выше."
+
+# Report.cpp:105
+en "ordinary waiting"
+tr "обычное"
+
+# Report.cpp:105
+en "It waits its turn like every script; there is simply a lot of it."
+tr "Ждёт очереди, как все; их много."
+
+# Report.cpp:105
+en "Nothing stands out. Run it less often if you can."
+tr "Явного нет. Запускать реже."
+
+# Report.cpp:108  (keep the {} fields as they are, in this order)
+en "{:.0f} seconds"
+tr "{:.0f} секунд"
+
+# Report.cpp:108  (keep the {} fields as they are, in this order)
+en "{:.1f} minutes"
+tr "{:.1f} минут"
+
+# Report.cpp:174
+en "5. DLL TIME ON THE GAME'S MAIN THREAD\n"
+tr "5. ВРЕМЯ DLL НА ГЛАВНОМ ПОТОКЕ ИГРЫ\n"
+
+# Report.cpp:176
+en "Not recorded: the main thread was not found. See ScriptLagRecorder.log.\n\n"
+tr "Не записано: главный поток не найден. См. ScriptLagRecorder.log.\n\n"
+
+# Report.cpp:179  (keep the {} fields as they are, in this order)
+en "Not enough yet: {} looks so far, 600 needed (about a minute of play).\n\n"
+tr "Пока мало: {} замеров, нужно 600 (около минуты игры).\n\n"
+
+# Report.cpp:182  (keep the {} fields as they are, in this order)
+en "{} looks in {} of play. A normal frame took {:.1f} ms ({:.0f} a second).\n\n"
+tr "{} замеров за {} игры. Обычный кадр занимал {:.1f} мс ({:.0f} в секунду).\n\n"
+
+# Report.cpp:184
+en "  work  ms a frame  Windows/driver for it  waiting  through it  stutters  DLL  [mod]\n"
+tr "  работа  мс за кадр  Windows/драйвер для неё  ожидание  через неё  затыки  DLL  [мод]\n"
+
+# Report.cpp:193  (keep the {} fields as they are, in this order)
+en "Other DLLs, under 0.1% each: {}\n"
+tr "Прочие DLL, каждая меньше 0.1%: {}\n"
+
+# Report.cpp:198  (keep the {} fields as they are, in this order)
+en "{} ({}) had the game wait {:.0f}% of the time. For a frame limiter, an upscaler or an ENB that is normal: it is waiting for the next frame or the graphics card."
+tr "{} ({}) заставлял игру ждать {:.0f}% времени. Для ограничителя кадров, апскейлера или ENB это нормально: он ждёт следующего кадра или видеокарты."
+
+# Report.cpp:201  (keep the {} fields as they are, in this order)
+en "\nSTUTTERS (a frame of 50 ms or more, and 3 times longer than normal): {}"
+tr "\nЗАТЫКИ (кадр 50 мс и больше, в 3 раза дольше обычного): {}"
+
+# Report.cpp:202  (keep the {} fields as they are, in this order)
+en ", {:.1f} a minute"
+tr ", {:.1f} в минуту"
+
+# Report.cpp:206  (keep the {} fields as they are, in this order)
+en "{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}\n"
+tr "{}  {:6.0f} мс  {} {:.0f}%{}  [{}]{}\n"
+
+# Report.cpp:206
+en ", waiting (disk, another thread or the graphics card)"
+tr ", ожидание (диск, другой поток или видеокарта)"
+
+# Report.cpp:206
+en "  (in a menu)"
+tr "  (в меню)"
+
+# Report.cpp:208  (keep the {} fields as they are, in this order)
+en "Left out, 5 seconds or longer: {}\n"
+tr "Пропущены, 5 секунд и дольше: {}\n"
+
+# Report.cpp:220  (keep the {} fields as they are, in this order)
+en "SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n"
+tr "ОТЧЁТ О ЛАГАХ СКРИПТОВ И DLL\nСделано {} от {} {}, игра {}. Запись с {}.\n"
+
+# Report.cpp:222  (keep the {} fields as they are, in this order)
+en "Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n"
+tr "Записано: {} игры, {} загрузки (экраны загрузки и 45 секунд после каждого).\n\n"
+
+# Report.cpp:225  (keep the {} fields as they are, in this order)
+en "Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n"
+tr "Записано: {} игры (запись DLL; с Open Papyrus запись скриптов не ведётся).\n\n"
+
+# Report.cpp:228
+en "1. THE SHORT ANSWER\n"
+tr "1. КРАТКИЙ ОТВЕТ\n"
+
+# Report.cpp:230
+en "Scripts: not recorded, because Open Papyrus replaces the script engine.\n"
+tr "Скрипты: не записано, потому что Open Papyrus подменяет движок скриптов.\n"
+
+# Report.cpp:232
+en "Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n"
+tr "Скрипты: игры пока мало. Играйте 10 минут и больше, с боем и в городе, затем сделайте отчёт снова.\n"
+
+# Report.cpp:236
+en "Scripts keep up well."
+tr "Скрипты справляются хорошо."
+
+# Report.cpp:236
+en "Scripts fall behind now and then."
+tr "Скрипты иногда отстают."
+
+# Report.cpp:236
+en "Scripts fall behind a lot. Expect late or missed events."
+tr "Скрипты сильно отстают. Ждите опозданий или пропусков событий."
+
+# Report.cpp:237  (keep the {} fields as they are, in this order)
+en "{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n"
+tr "{}\nВ среднем ожидали {:.0f} скриптов. Больше 40 ждали {:.0f}% игрового времени (максимум сразу: {}).\n"
+
+# Report.cpp:244  (keep the {} fields as they are, in this order)
+en "Biggest: {}.\n"
+tr "Крупнейший: {}.\n"
+
+# Report.cpp:245
+en "(3% and 12% are this mod's own rough marks, not official limits.)\n"
+tr "(3% и 12% — собственные ориентиры этого мода, а не официальные пределы.)\n"
+
+# Report.cpp:253  (keep the {} fields as they are, in this order)
+en "{}{} ({:.1f}%, {:.1f} ms of every frame)"
+tr "{}{} ({:.1f}%, {:.1f} мс каждого кадра)"
+
+# Report.cpp:255
+en "DLLs: no mod's DLL used 1% or more of the main thread's time.\n"
+tr "DLL: ни одна DLL не заняла 1% потока.\n"
+
+# Report.cpp:255  (keep the {} fields as they are, in this order)
+en "DLLs using the most time: {}.\n"
+tr "Больше всех времени занимают: {}.\n"
+
+# Report.cpp:260
+en "2. WAITING PER MOD, DURING PLAY\n"
+tr "2. ОЖИДАНИЕ ПО МОДАМ, ВО ВРЕМЯ ИГРЫ\n"
+
+# Report.cpp:268  (keep the {} fields as they are, in this order)
+en "{:5.1f}%  all other mods together\n\n"
+tr "{:5.1f}%  все остальные моды вместе\n\n"
+
+# Report.cpp:270
+en "3. PROBLEM SCRIPTS, DURING PLAY\n"
+tr "3. ПРОБЛЕМНЫЕ СКРИПТЫ, ВО ВРЕМЯ ИГРЫ\n"
+
+# Report.cpp:282  (keep the {} fields as they are, in this order)
+en "   Mod:    {}\n"
+tr "   Мод:     {}\n"
+
+# Report.cpp:292  (keep the {} fields as they are, in this order)
+en "1 script: {}{}"
+tr "1 скрипт: {}{}"
+
+# Report.cpp:293  (keep the {} fields as they are, in this order)
+en "at least {} scripts: {}{}"
+tr "минимум {} скриптов: {}{}"
+
+# Report.cpp:294  (keep the {} fields as they are, in this order)
+en "{} scripts: {}{}"
+tr "{} скрипт(ов): {}{}"
+
+# Report.cpp:295
+en "   Used by: "
+tr "   Вызывают: "
+
+# Report.cpp:298  (keep the {} fields as they are, in this order)
+en "   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n"
+tr "   Доля:    {:.1f}% всего ожидания; что-то из него ждало всегда {:.0f}% игрового времени\n"
+
+# Report.cpp:299  (keep the {} fields as they are, in this order)
+en "   Runs:   {} ({:.1f} a minute), longest {:.1f} s, {} over 1 second\n"
+tr "   Запуски: {} ({:.1f} в минуту), самый долгий {:.1f} с, {} дольше 1 секунды\n"
+
+# Report.cpp:301  (keep the {} fields as they are, in this order)
+en "   Waited: {:.0f}% for the game to answer, {:.0f}% behind another script, {:.0f}% to begin\n"
+tr "   Ждало:   {:.0f}% ответа игры, {:.0f}% позади другого скрипта, {:.0f}% на запуск\n"
+
+# Report.cpp:302
+en "   Why:    "
+tr "   Почему: "
+
+# Report.cpp:303
+en "   Fix:    "
+tr "   Решение: "
+
+# Report.cpp:308
+en "4. LONGEST SINGLE WAITS\n"
+tr "4. САМЫЕ ДОЛГИЕ ОЖИДАНИЯ\n"
+
+# Report.cpp:309
+en "None over 1 second.\n"
+tr "Ничего дольше секунды.\n"
+
+# Report.cpp:312
+en "  (loading)"
+tr "  (загрузка)"
+
+# Report.cpp:318
+en "6. AROUND LOADING SCREENS (a long line here is normal)\n"
+tr "6. ВОКРУГ ЭКРАНОВ ЗАГРУЗКИ (длинная очередь здесь — норма)\n"
+
+# Report.cpp:324
+en "\nHOW TO READ THIS\nSCRIPTS: late scripts make things happen late. They do not lower the frame rate.\nWaiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\nPauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\nSend a mod's part of this report to its author. Scripts marked Fallout 4 are often called by a mod.\nDLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\nWork: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\nthe frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\nOnly the main thread is looked at. Work on other threads and on the graphics card (textures, ENB effects) is not in here.\n"
+tr "\nКАК ЧИТАТЬ ЭТОТ ОТЧЁТ\nСКРИПТЫ: опоздавший скрипт задерживает события и не снижает частоту кадров.\nОжидание — это время, когда скрипт стоял в очереди, а не работа компьютера. Ждут сразу несколько скриптов, поэтому важны доли, а не секунды.\nПаузы, которые скрипт просит сам (Utility.Wait), не считаются. Советы — это вывод из цифр; сами скрипты никто не читал.\nПришлите автору мода его часть отчёта. Скрипты с пометкой Fallout 4 обычно вызываются модом.\nDLL: время здесь удлиняет каждый кадр. Цифры — оценки по примерно 10 замерам в секунду; малые значения могут отклоняться.\nРабота: выполнялся собственный код DLL. Windows/драйвер для неё: для неё была занята Windows или видеодрайвер; для оверлея или ENB, встраивающихся в Present кадра, это в основном передача драйвером собственного кадра игры, а не затраты оверлея. Через неё: DLL была где-то в цепочке вызовов, включая перехваченную или вызванную ею работу самой игры.\nСмотрится только главный поток. Работа на других потоках и на видеокарте (текстуры, эффекты ENB) сюда не входит.\n"
+
