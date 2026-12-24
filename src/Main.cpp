@@ -8,6 +8,8 @@
 // Files: Documents\My Games\FalloutNV\NVSE\ScriptLagRecorder (reports and tables), ...\NVSE\ScriptLagRecorder.log
 
 #include "Data.h"
+
+#include <psapi.h>
 #include "NVSE.h"
 
 namespace GameInternal
@@ -224,6 +226,39 @@ namespace
 		logger::info("Scripts {}, DLL time {}, hotkey {}; files go to {}", g_on ? "on" : "off", DllTime::IsOn() ? "on" : "off", g_hotkey.load(), g_folder.string());
 	}
 
+	// every DLL in the game that is not part of Windows, and loader DLLs in the game folder (dinput8.dll, d3d9.dll and the
+	// like replace Windows' own): what other mods may be in the way of the window's mouse, keys or drawing
+	void LogDlls()
+	{
+		HMODULE mods[1024]{};
+		DWORD   bytes = 0;
+		wchar_t winDir[MAX_PATH]{};
+		GetWindowsDirectoryW(winDir, MAX_PATH - 1);
+		std::wstring win = winDir;
+		for (auto& c : win) c = static_cast<wchar_t>(towlower(c));
+		std::string list;
+		int         n = 0;
+		if (EnumProcessModules(GetCurrentProcess(), mods, sizeof(mods), &bytes)) {
+			for (DWORD i = 0; i < bytes / sizeof(HMODULE) && i < 1024; ++i) {
+				wchar_t path[MAX_PATH]{};
+				if (!GetModuleFileNameW(mods[i], path, MAX_PATH - 1)) continue;
+				std::wstring lower = path;
+				for (auto& c : lower) c = static_cast<wchar_t>(towlower(c));
+				if (lower.starts_with(win)) continue;
+				list += (n++ ? ", " : "") + std::filesystem::path(path).filename().string();
+			}
+		}
+		logger::info("{} DLLs loaded that are not part of Windows: {}", n, list);
+		wchar_t exe[MAX_PATH]{};
+		GetModuleFileNameW(nullptr, exe, MAX_PATH - 1);
+		std::string proxies;
+		for (const wchar_t* name : { L"dinput8.dll", L"d3d9.dll", L"dxgi.dll", L"d3d11.dll", L"winmm.dll", L"version.dll", L"xinput1_3.dll", L"dsound.dll" }) {
+			std::error_code ec;
+			if (std::filesystem::exists(std::filesystem::path(exe).parent_path() / name, ec)) proxies += (proxies.empty() ? "" : ", ") + std::filesystem::path(name).string();
+		}
+		logger::info("Loader DLLs in the game folder: {}", proxies.empty() ? "none" : proxies);
+	}
+
 	void OnMessage(nvse::NVSEMessagingInterface::Message* a_msg)
 	{
 		using M = nvse::NVSEMessagingInterface;
@@ -243,6 +278,7 @@ namespace
 			}
 			break;
 		case M::kMessage_DeferredInit:
+			LogDlls();
 			if (!g_started.exchange(true)) Start();
 			break;
 		case M::kMessage_PreLoadGame:

@@ -6,7 +6,7 @@
 #include "DllTime.h"
 #include "Lang.h"
 
-inline constexpr int         kVersion = 1;
+inline constexpr int         kVersion = 2;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 // one script (a Script form): every time the game ran it, and how long that took

@@ -41,6 +41,9 @@ namespace
 	std::chrono::steady_clock::time_point g_closedAt{};
 	float      g_mouseX = 400.0f, g_mouseY = 300.0f;
 
+	// where the mouse comes from while the window is drawn (written to the log once, to find setups where it does not move)
+	std::atomic<std::uint32_t> g_diMouse{ 0 }, g_rawMouse{ 0 }, g_winMouse{ 0 };
+
 	std::mutex                                   g_kindLock;
 	std::unordered_map<void*, int>               g_kind;  // device -> 1 keyboard, 2 mouse, 0 other
 
@@ -187,6 +190,7 @@ namespace
 			for (DWORD k = 1; k < 256; ++k) DiKey(k, (keys[k] & 0x80) != 0);
 		}
 		if (!Blocking()) return hr;
+		if (kind == 2 && g_shown) ++g_diMouse;
 		if (kind == 2 && g_shown && a_size >= sizeof(DIMOUSESTATE)) {
 			if (static bool once = false; !once) once = true, logger::info("Window: the mouse comes from DirectInput (device state)");
 			const auto* m = static_cast<const DIMOUSESTATE*>(a_out);
@@ -216,6 +220,7 @@ namespace
 			}
 		}
 		if (!Blocking()) return hr;
+		if (kind == 2 && g_shown) ++g_diMouse;
 		if (kind == 2 && g_shown && a_out && !(a_flags & DIGDD_PEEK)) {
 			if (static bool once = false; !once && *a_count) once = true, logger::info("Window: the mouse comes from DirectInput (device data)");
 			for (DWORD i = 0; i < *a_count; ++i) {
@@ -231,12 +236,36 @@ namespace
 		return hr;
 	}
 
+	// Windows raw input (WM_INPUT): some setups give the game its mouse this way (mouse fix mods) instead of DirectInput.
+	// While the window is drawn, the raw mouse moves the window's pointer and does not reach the game.
+	bool RawMouse(LPARAM a_l)
+	{
+		RAWINPUT raw{};
+		UINT     size = sizeof(raw);
+		if (GetRawInputData(reinterpret_cast<HRAWINPUT>(a_l), RID_INPUT, &raw, &size, sizeof(RAWINPUTHEADER)) == static_cast<UINT>(-1)) return false;
+		if (raw.header.dwType != RIM_TYPEMOUSE) return false;
+		++g_rawMouse;
+		const auto& m = raw.data.mouse;
+		if (!(m.usFlags & MOUSE_MOVE_ABSOLUTE)) MouseMove(m.lLastX, m.lLastY, 0);
+		const USHORT b = m.usButtonFlags;
+		if (b & RI_MOUSE_LEFT_BUTTON_DOWN) MouseButton(0, true);
+		if (b & RI_MOUSE_LEFT_BUTTON_UP) MouseButton(0, false);
+		if (b & RI_MOUSE_RIGHT_BUTTON_DOWN) MouseButton(1, true);
+		if (b & RI_MOUSE_RIGHT_BUTTON_UP) MouseButton(1, false);
+		if (b & RI_MOUSE_MIDDLE_BUTTON_DOWN) MouseButton(2, true);
+		if (b & RI_MOUSE_MIDDLE_BUTTON_UP) MouseButton(2, false);
+		if (b & RI_MOUSE_WHEEL) MouseMove(0, 0, static_cast<SHORT>(m.usButtonData));
+		return true;
+	}
+
 	LRESULT CALLBACK WndProcHook(HWND a_window, UINT a_msg, WPARAM a_w, LPARAM a_l)
 	{
+		if (g_shown && g_ready && a_msg == WM_INPUT && RawMouse(a_l)) return DefWindowProcW(a_window, a_msg, a_w, a_l);  // not to the game
 		const bool press = (a_msg == WM_KEYDOWN || a_msg == WM_SYSKEYDOWN) && (a_l & 0x40000000) == 0;
 		if (press && KeyPress(static_cast<int>(a_w))) return 0;
 		if (g_shown && g_ready) {
 			const bool mouse = a_msg >= WM_MOUSEFIRST && a_msg <= WM_MOUSELAST;  // the mouse comes from DirectInput
+			if (mouse) ++g_winMouse;
 			if (!mouse) ImGui_ImplWin32_WndProcHandler(a_window, a_msg, a_w, a_l);
 			if ((a_msg >= WM_KEYFIRST && a_msg <= WM_KEYLAST) || mouse) return 0;
 		}
@@ -306,6 +335,10 @@ namespace
 			ImGui::GetIO().ClearInputKeys();
 		}
 		if (!g_shown) return;
+		static std::uint32_t shownFrames = 0;
+		if (++shownFrames == 180)
+			logger::info("Window open 180 frames: mouse input seen - DirectInput {} reads, raw input {}, Windows mouse messages {}; pointer at {:.0f}, {:.0f}",
+				g_diMouse.load(), g_rawMouse.load(), g_winMouse.load(), g_mouseX, g_mouseY);
 
 		ImGui_ImplDX9_NewFrame();
 		ImGui_ImplWin32_NewFrame();
