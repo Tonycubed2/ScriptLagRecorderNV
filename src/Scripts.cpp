@@ -143,26 +143,12 @@ namespace Scripts
 		QueryPerformanceFrequency(&f);
 		g_perMs = static_cast<double>(f.QuadPart) / 1000.0;
 		g_mainThread = GetCurrentThreadId();  // NVSEPlugin_Load runs on the game's main thread
-		auto* code = reinterpret_cast<std::uint8_t*>(kExecute);
-		if (std::memcmp(code, kStart, sizeof(kStart)) != 0) {
-			logger::error("Script::Execute does not start as in 1.4.0.525 (another mod hooked it first?): scripts are not recorded, DLL time is");
+		auto* back = Detour::Install(kExecute, kStart, sizeof(kStart), reinterpret_cast<void*>(&ExecuteHook), "Script::Execute");
+		if (!back) {
+			logger::error("Script::Execute is not hooked: scripts are not recorded, DLL time is");
 			return false;
 		}
-		auto* back = static_cast<std::uint8_t*>(VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
-		if (!back) return false;
-		std::memcpy(back, kStart, sizeof(kStart));
-		back[6] = 0xE9;
-		const auto rest = static_cast<std::int32_t>(kExecute + sizeof(kStart) - (reinterpret_cast<std::uintptr_t>(back) + 11));
-		std::memcpy(back + 7, &rest, 4);
 		g_execute = reinterpret_cast<ExecuteFn>(back);
-
-		DWORD old = 0;
-		if (!VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &old)) return false;
-		const auto jump = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&ExecuteHook) - (kExecute + 5));
-		code[0] = 0xE9;
-		std::memcpy(code + 1, &jump, 4);
-		VirtualProtect(code, 5, old, &old);
-		FlushInstructionCache(GetCurrentProcess(), code, 5);
 		g_hooked = true;
 		logger::info("Script::Execute hooked at {:08X} (main thread {})", kExecute, g_mainThread);
 		return true;

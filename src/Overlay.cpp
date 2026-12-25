@@ -437,19 +437,15 @@ namespace
 			g_present = reinterpret_cast<PresentFn>(table[17]);
 		}
 		const bool ok = WritePointer(&table[16], reinterpret_cast<void*>(&ResetHook)) && WritePointer(&table[17], reinterpret_cast<void*>(&PresentHook));
-		bool chainOk = false;
-		IDirect3DSwapChain9* chain = nullptr;
-		if (SUCCEEDED(a_device->GetSwapChain(0, &chain)) && chain) {
-			void** ct = *reinterpret_cast<void***>(chain);
-			if (ct[3] != reinterpret_cast<void*>(&ChainPresentHook)) {
-				g_chainPresent = reinterpret_cast<ChainPresentFn>(ct[3]);
-				chainOk = WritePointer(&ct[3], reinterpret_cast<void*>(&ChainPresentHook));
-			}
-			chain->Release();
-		}
+		// (4) only the device's table is written: no call into the device from this thread (DXVK and other
+		// Direct3D 9 replacements are not made for calls from two threads; the game presents through the device)
 		g_deviceHooked = ok;
-		logger::info("Game's Direct3D 9 device {:08X} ({}): Present and Reset hooked{}, swap chain Present hooked{}", reinterpret_cast<std::uintptr_t>(a_device),
-			a_how, ok ? "" : " - FAILED", chainOk ? "" : " - FAILED");
+		HMODULE module = nullptr;
+		wchar_t name[MAX_PATH]{};
+		if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCWSTR>(g_present), &module))
+			GetModuleFileNameW(module, name, MAX_PATH - 1);
+		logger::info("Game's Direct3D 9 device {:08X} ({}): Present and Reset hooked{}; Present is in {}", reinterpret_cast<std::uintptr_t>(a_device),
+			a_how, ok ? "" : " - FAILED", name[0] ? std::filesystem::path(name).filename().string() : std::string("?"));
 	}
 
 	// NiDX9Renderer (pointer at 0x11F4748 in FalloutNV.exe 1.4.0.525) keeps the game's device at +0x288: CreateDevice
@@ -466,12 +462,22 @@ namespace
 		}
 	}
 
+	// (4) The device is only hooked once the game has had it for 2 seconds: the pointer is written while CreateDevice
+	// is still making it, and nothing of ours touches the device before the game has finished setting it up.
 	void WatchRenderer()
 	{
+		IDirect3DDevice9* seen = nullptr;
+		int               since = 0;
 		for (int i = 0; i < 1200 && !g_deviceHooked; ++i) {  // up to 5 minutes
-			if (auto* device = ReadRendererDevice()) {
-				HookDevice(device, std::format("read from the game's renderer after {} ms", i * 250).c_str());
-				return;
+			auto* device = ReadRendererDevice();
+			if (device && device == seen) {
+				if (++since >= 8) {
+					HookDevice(device, std::format("read from the game's renderer after {} ms", i * 250).c_str());
+					return;
+				}
+			} else {
+				seen = device;
+				since = 0;
 			}
 			Sleep(250);
 		}
@@ -568,10 +574,13 @@ namespace Overlay
 {
 	bool Start()
 	{
-		const bool ok = HookD3D9(nullptr);
+		// (4) no Direct3D object of our own at load (the old CreateDevice hook made one): with DXVK, that builds a
+		// whole Vulkan renderer before the game's (the likely reason a player's game with DXVK did not start). The game's own device is read from
+		// its renderer once it has made it.
 		HookDirectInput(nullptr);
 		std::thread(WatchRenderer).detach();
-		return ok;
+		logger::info("Waiting for the game's Direct3D 9 device (read from its renderer)");
+		return true;
 	}
 
 	void Open()

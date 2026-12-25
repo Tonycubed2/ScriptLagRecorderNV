@@ -6,7 +6,7 @@
 #include "DllTime.h"
 #include "Lang.h"
 
-inline constexpr int         kVersion = 3;
+inline constexpr int         kVersion = 4;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 // one script (a Script form): every time the game ran it, and how long that took
@@ -75,6 +75,12 @@ namespace Report
 	std::string         Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const std::string& a_now, const std::string& a_gameVersion);
 	std::vector<DllRow> DllRows(const DllTime::Data& a_dlls, std::size_t a_count);
 	std::vector<Row>    Rows(const Snapshot& a_data, std::size_t a_count);
+}
+
+namespace Detour
+{
+	// (Detour.cpp) jump at a_at to a_hook; returns the trampoline that runs the original (chains after another mod's jump)
+	void* Install(std::uintptr_t a_at, const std::uint8_t* a_start, std::size_t a_len, void* a_hook, const char* a_what);
 }
 
 namespace ModNames

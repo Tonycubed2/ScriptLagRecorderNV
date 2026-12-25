@@ -52,25 +52,12 @@ namespace Item
 
 	bool Install()
 	{
-		auto* code = reinterpret_cast<std::uint8_t*>(kEquipItem);
-		if (std::memcmp(code, kStart, sizeof(kStart)) != 0) {
-			logger::error("Actor::EquipItem does not start as in 1.4.0.525 (another mod hooked it first?): the Lag Recorder item does nothing, the hotkey still works");
+		auto* back = Detour::Install(kEquipItem, kStart, sizeof(kStart), reinterpret_cast<void*>(&EquipHook), "Actor::EquipItem");
+		if (!back) {
+			logger::error("Actor::EquipItem is not hooked: the Lag Recorder item does nothing, the hotkey still works");
 			return false;
 		}
-		auto* back = static_cast<std::uint8_t*>(VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
-		if (!back) return false;
-		std::memcpy(back, kStart, sizeof(kStart));
-		back[6] = 0xE9;
-		const auto rest = static_cast<std::int32_t>(kEquipItem + sizeof(kStart) - (reinterpret_cast<std::uintptr_t>(back) + 11));
-		std::memcpy(back + 7, &rest, 4);
 		g_equip = reinterpret_cast<EquipFn>(back);
-		DWORD old = 0;
-		if (!VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &old)) return false;
-		const auto jump = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&EquipHook) - (kEquipItem + 5));
-		code[0] = 0xE9;
-		std::memcpy(code + 1, &jump, 4);
-		VirtualProtect(code, 5, old, &old);
-		FlushInstructionCache(GetCurrentProcess(), code, 5);
 		logger::info("Actor::EquipItem hooked at {:08X} (the Lag Recorder item)", kEquipItem);
 		return true;
 	}
